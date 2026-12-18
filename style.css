@@ -1,0 +1,479 @@
+/* ==========================================================================
+   نرم‌افزار محاسبه نمرات هدایت تحصیلی – پایه نهم
+   طراحی مجدد: رابط کاربری اداری/دفتری، شفاف و ریسپانسیو
+   ========================================================================== */
+
+/* ---------- فونت ---------- */
+@font-face {
+    font-family: 'iransans';
+    src: url('fonts/IRANSansXFaNum-regular.woff2') format('woff2'),
+         url('fonts/IRANSansXFaNum-regular.woff') format('woff'),
+         url('fonts/IRANSansXFaNum-regular.ttf') format('truetype'),
+         url('fonts/IRANSansXFaNum-regular.eot') format('embedded-opentype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ---------- توکن‌های طراحی ---------- */
+:root {
+    /* پالت اصلی: آبی سرمه‌ای اداری + طلایی مهر و امضا */
+    --ink: #1e2a38;
+    --paper: #f7f5ef;
+    --paper-raised: #ffffff;
+    --navy: #1e3a5f;
+    --navy-dark: #16293f;
+    --gold: #b9862f;
+    --gold-soft: #f3e6cc;
+    --line: #dcd6c8;
+
+    --ok-bg: #e7f5ec;
+    --ok-fg: #1f8a56;
+    --bad-bg: #fbe9e9;
+    --bad-fg: #c23b3b;
+
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+
+    --space-1: 0.4rem;
+    --space-2: 0.8rem;
+    --space-3: 1.2rem;
+    --space-4: 2rem;
+
+    --shadow-1: 0 1px 3px rgba(30, 42, 56, 0.08);
+    --shadow-2: 0 8px 24px rgba(30, 42, 56, 0.10);
+
+    /* رنگ هر رشته تحصیلی (زمینه ملایم + نوار لبه)
+       رنگ رشته‌های مشابه/مجاور از خانواده‌های رنگی کاملاً متفاوت انتخاب شده‌اند
+       تا حتی در نگاه سریع نیز به‌وضوح از هم متمایز باشند. */
+    --g1-tint: #fbe4ec;  --g1-edge: #c2366a;   /* علوم تجربی: زرشکی/صورتی پررنگ */
+    --g2-tint: #fdedc7;  --g2-edge: #b9862f;   /* ریاضی و فیزیک: کهربایی/طلایی */
+    --g3-tint: #dfe6f9;  --g3-edge: #3b4f9c;   /* علوم انسانی: آبی سرمه‌ای روشن */
+    --g4-tint: #d9f1e0;  --g4-edge: #1f8a56;   /* معارف و علوم اسلامی: سبز زمردی */
+    --g5-tint: #eef2c8;  --g5-edge: #7a8f1f;   /* فنی-صنعت: زیتونی */
+    --g6-tint: #cdeef5;  --g6-edge: #0f7fa0;   /* فنی-خدمات: آبی فیروزه‌ای */
+    --g7-tint: #d6f2e6;  --g7-edge: #0f8f6b;   /* فنی-هنر: سبز نعنایی */
+    --g8-tint: #fbe0c8;  --g8-edge: #c2661a;   /* کاردانش-صنعت: نارنجی سوخته */
+    --g9-tint: #f2e9c2;  --g9-edge: #96751a;   /* کاردانش-خدمات: خردلی */
+    --g10-tint: #ecdcea; --g10-edge: #7a3f74;  /* کاردانش-هنر: بنفش دودی */
+}
+
+/* ---------- بازنشانی پایه ---------- */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: 'iransans', Tahoma, Arial, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: clamp(14px, 1.4vw, 16px);
+}
+
+h1, h2, h3 {
+    font-family: inherit;
+    margin: 0;
+}
+
+/* ---------- چیدمان کلی صفحه ---------- */
+.page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: var(--space-3) var(--space-2) var(--space-4);
+}
+
+/* ---------- سربرگ ---------- */
+.site-header {
+    text-align: center;
+    padding: var(--space-4) var(--space-2) var(--space-3);
+}
+
+.site-header .eyebrow {
+    display: inline-block;
+    font-size: 0.8rem;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    border: 1px solid var(--gold-soft);
+    background: var(--gold-soft);
+    border-radius: 999px;
+    padding: 0.3em 1em;
+    margin-bottom: var(--space-2);
+}
+
+.site-header h1 {
+    font-size: clamp(1.3rem, 3vw, 1.9rem);
+    color: var(--navy-dark);
+}
+
+.site-header .author {
+    margin-top: var(--space-1);
+    color: #6b7686;
+    font-size: 0.9rem;
+}
+
+/* ---------- کارت راهنما ---------- */
+/* ---------- کارت خلاصه سریع ---------- */
+.summary-card {
+    background: var(--navy-dark);
+    color: #fff;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-2);
+    padding: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-3);
+    text-align: right;
+}
+
+.summary-card h2 {
+    font-size: 1.05rem;
+    color: #fff;
+}
+
+.summary-hint {
+    margin: var(--space-1) 0 var(--space-3);
+    color: #b9c3d1;
+    font-size: 0.82rem;
+}
+
+.summary-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.summary-item {
+    background: rgba(255, 255, 255, 0.06);
+    border-inline-start: 4px solid var(--bad-fg);
+    border-radius: var(--radius-sm);
+    padding: 0.7em 1em;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+}
+
+.summary-item.is-ok {
+    border-inline-start-color: var(--ok-fg);
+}
+
+.summary-name {
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.summary-detail {
+    font-size: 0.8rem;
+    color: #d7dee8;
+}
+
+.summary-item.is-ok .summary-detail {
+    color: #b7e9cb;
+}
+
+.guide-card {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-1);
+    margin-bottom: var(--space-3);
+    text-align: right;
+    overflow: hidden;
+}
+
+/* ---------- دکمهٔ بازشوی راهنما ---------- */
+.guide-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    width: 100%;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--navy-dark);
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: right;
+    padding: var(--space-3) var(--space-4);
+    transition: background 0.15s ease;
+}
+
+.guide-toggle:hover {
+    background: var(--gold-soft);
+}
+
+.guide-toggle-icon {
+    display: inline-flex;
+    color: var(--gold);
+    font-size: 1.1em;
+    transition: transform 0.2s ease;
+}
+
+.guide-toggle[aria-expanded="true"] .guide-toggle-icon {
+    transform: rotate(90deg);
+}
+
+.guide-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+
+.guide-body.is-open {
+    max-height: 40em;
+}
+
+.guide-body-inner {
+    padding: 0 var(--space-4) var(--space-3);
+}
+
+.guide-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+}
+
+.guide-list li {
+    position: relative;
+    padding-right: 1.6rem;
+    color: #3c4656;
+}
+
+.guide-list li::before {
+    content: "◆";
+    position: absolute;
+    right: 0;
+    top: 0.15em;
+    color: var(--gold);
+    font-size: 0.7em;
+}
+
+.guide-list mark {
+    background: var(--gold-soft);
+    color: var(--navy-dark);
+    padding: 0.05em 0.3em;
+    border-radius: 4px;
+}
+
+.guide-actions {
+    margin-top: var(--space-3);
+    display: flex;
+    justify-content: center;
+}
+
+/* ---------- دکمه‌ها ---------- */
+.btn {
+    font-family: inherit;
+    font-size: 0.95rem;
+    border: none;
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    padding: 0.7em 1.8em;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn-primary {
+    background: var(--navy);
+    color: #fff;
+    box-shadow: var(--shadow-1);
+}
+
+.btn-primary:hover {
+    background: var(--navy-dark);
+    box-shadow: var(--shadow-2);
+}
+
+/* ---------- جدول ---------- */
+.table-scroll {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-2);
+    overflow: auto;
+    max-height: 78vh;
+}
+
+table.grades {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    min-width: 980px;
+    text-align: center;
+}
+
+.grades caption {
+    caption-side: top;
+    text-align: right;
+    padding: var(--space-2) var(--space-3);
+    font-size: 0.85rem;
+    color: #6b7686;
+}
+
+.grades thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--navy);
+    color: #fff;
+    font-weight: 400;
+    font-size: 0.8rem;
+    padding: 0.8em 0.5em;
+    border-bottom: 2px solid var(--navy-dark);
+}
+
+.grades thead th:first-child {
+    z-index: 4;
+}
+
+.grades tbody td {
+    padding: 0.55em 0.4em;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.85rem;
+    vertical-align: middle;
+}
+
+/* ستون «رشته» همیشه در دید بماند هنگام اسکرول افقی */
+.grades td.field-name,
+.grades th.field-name {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    font-weight: 700;
+    box-shadow: -6px 0 8px -8px rgba(0,0,0,0.25);
+}
+
+.grades thead th.field-name {
+    z-index: 5;
+    background: var(--navy);
+}
+
+/* رنگ‌بندی هر گروه رشته */
+.grades tr.g1  td { background: var(--g1-tint); }
+.grades tr.g2  td { background: var(--g2-tint); }
+.grades tr.g3  td { background: var(--g3-tint); }
+.grades tr.g4  td { background: var(--g4-tint); }
+.grades tr.g5  td { background: var(--g5-tint); }
+.grades tr.g6  td { background: var(--g6-tint); }
+.grades tr.g7  td { background: var(--g7-tint); }
+.grades tr.g8  td { background: var(--g8-tint); }
+.grades tr.g9  td { background: var(--g9-tint); }
+.grades tr.g10 td { background: var(--g10-tint); }
+
+.grades tr.g1  td.field-name { border-inline-end: 4px solid var(--g1-edge); }
+.grades tr.g2  td.field-name { border-inline-end: 4px solid var(--g2-edge); }
+.grades tr.g3  td.field-name { border-inline-end: 4px solid var(--g3-edge); }
+.grades tr.g4  td.field-name { border-inline-end: 4px solid var(--g4-edge); }
+.grades tr.g5  td.field-name { border-inline-end: 4px solid var(--g5-edge); }
+.grades tr.g6  td.field-name { border-inline-end: 4px solid var(--g6-edge); }
+.grades tr.g7  td.field-name { border-inline-end: 4px solid var(--g7-edge); }
+.grades tr.g8  td.field-name { border-inline-end: 4px solid var(--g8-edge); }
+.grades tr.g9  td.field-name { border-inline-end: 4px solid var(--g9-edge); }
+.grades tr.g10 td.field-name { border-inline-end: 4px solid var(--g10-edge); }
+
+/* ---------- ورودی نمرات ---------- */
+.grades input[type="text"] {
+    width: 100%;
+    max-width: 4.2em;
+    font-family: inherit;
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 0.35em 0.2em;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--ink);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.grades input[type="text"]:focus-visible {
+    outline: none;
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.18);
+}
+
+.grades input[readonly] {
+    background: #f1f0ec;
+    color: #52596a;
+    font-weight: 700;
+    border-style: dashed;
+}
+
+.grades input[type="button"] {
+    font-family: inherit;
+}
+
+/* ---------- نشان وضعیت (مجاز / غیر مجاز) ---------- */
+.status {
+    display: inline-block;
+    min-width: 4.6em;
+    padding: 0.3em 0.6em;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.status.is-ok {
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+}
+
+.status.is-bad {
+    background: var(--bad-bg);
+    color: var(--bad-fg);
+}
+
+/* ---------- راهنمای اسکرول در موبایل ---------- */
+.scroll-hint {
+    display: none;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #6b7686;
+    margin: var(--space-1) 0 var(--space-2);
+}
+
+/* ---------- پانویس ---------- */
+.site-footer {
+    text-align: center;
+    margin-top: var(--space-4);
+    color: #6b7686;
+    font-size: 0.8rem;
+}
+
+/* ---------- واکنش‌گرایی ---------- */
+@media (max-width: 720px) {
+    .guide-card {
+        padding: var(--space-2) var(--space-3);
+    }
+
+    .table-scroll {
+        max-height: 70vh;
+    }
+
+    .scroll-hint {
+        display: block;
+    }
+}
+
+@media print {
+    .guide-card, .btn-primary, .scroll-hint { display: none; }
+    .table-scroll { box-shadow: none; border: none; max-height: none; overflow: visible; }
+    table.grades tr td { direction: rtl; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}
